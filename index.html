@@ -22,38 +22,41 @@
 
         body {
             font-family: 'Inter', sans-serif;
-            overflow: hidden; /* Prevent scrolling */
+            overflow: hidden;
             user-select: none;
+            background: radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.08), transparent 35%),
+                        radial-gradient(circle at 80% 30%, rgba(236, 72, 153, 0.08), transparent 30%),
+                        #0b1220;
+            color: #e5e7eb;
         }
 
-        .pixel-font {
-            font-family: 'Press Start 2P', cursive;
-        }
+        .pixel-font { font-family: 'Press Start 2P', cursive; }
 
-        /* Custom Scrollbar */
+        /* Scrollbar */
         ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #1f2937; }
-        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+        ::-webkit-scrollbar-track { background: #111827; }
+        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4b5563; }
 
         /* Animations */
-        @keyframes float {
-            0% { transform: translateY(0px); }
-            50% { transform: translateY(-5px); }
-            100% { transform: translateY(0px); }
-        }
+        @keyframes float { 0% { transform: translateY(0); } 50% { transform: translateY(-4px); } 100% { transform: translateY(0); } }
         .animate-float { animation: float 3s ease-in-out infinite; }
 
-        @keyframes pulse-glow {
-            0%, 100% { box-shadow: 0 0 10px rgba(255, 255, 255, 0.2); }
-            50% { box-shadow: 0 0 20px rgba(255, 255, 255, 0.6); }
+        @keyframes shimmer {
+            0% { background-position: -300px 0; }
+            100% { background-position: 300px 0; }
         }
-        .animate-glow { animation: pulse-glow 2s infinite; }
+
+        .crate-foil {
+            background: linear-gradient(120deg, rgba(255,255,255,0.05), rgba(255,255,255,0.25), rgba(255,255,255,0.05));
+            background-size: 200% 200%;
+            animation: shimmer 2s linear infinite;
+        }
 
         /* Biome Backgrounds */
         .bg-beach { background: linear-gradient(to bottom, #60A5FA, #93C5FD 40%, #FDE68A 40%, #FCD34D); }
-        .bg-city { background: linear-gradient(to bottom, #111827, #312E81 70%, #4C1D95); }
-        .bg-jungle { background: linear-gradient(to bottom, #064E3B, #065F46 60%, #3B82F6); }
+        .bg-city { background: linear-gradient(to bottom, #0f172a, #312e81 70%, #4c1d95); }
+        .bg-jungle { background: linear-gradient(to bottom, #064E3B, #065F46 60%, #16a34a); }
         .bg-cosmos { background: radial-gradient(circle at center, #1E1B4B, #000000); }
 
         /* Item Slot Backgrounds */
@@ -61,59 +64,135 @@
         .slot-bg-city { background-color: #111827; background-image: linear-gradient(#4B5563 1px, transparent 1px), linear-gradient(90deg, #4B5563 1px, transparent 1px); background-size: 20px 20px; opacity: 0.3; }
         .slot-bg-jungle { background-color: #064E3B; background-image: repeating-linear-gradient(45deg, #065F46 25%, transparent 25%, transparent 75%, #065F46 75%, #065F46), repeating-linear-gradient(45deg, #065F46 25%, #064E3B 25%, #064E3B 75%, #065F46 75%, #065F46); background-position: 0 0, 10px 10px; background-size: 20px 20px; opacity: 0.3; }
         .slot-bg-cosmos { background-color: #000; background-image: radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 3px), radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 2px), radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 3px); background-size: 550px 550px, 350px 350px, 250px 250px; background-position: 0 0, 40px 60px, 130px 270px; opacity: 0.5; }
+
+        /* Item Backgrounds */
+        .item-bg-beach {
+            background: linear-gradient(145deg, #f3d9a4 0%, #f0b880 50%, #f3d9a4 100%);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+        }
+        .item-bg-city {
+            background: radial-gradient(circle at 20% 20%, rgba(59,130,246,0.35), transparent 45%),
+                        radial-gradient(circle at 80% 20%, rgba(236,72,153,0.25), transparent 40%),
+                        #0b1220;
+        }
+        .item-bg-jungle {
+            background: linear-gradient(145deg, #0f5132, #0b3b26 45%, #134e4a);
+            background-image: linear-gradient(135deg, rgba(16,185,129,0.3) 25%, transparent 25%, transparent 50%, rgba(16,185,129,0.3) 50%, rgba(16,185,129,0.3) 75%, transparent 75%, transparent);
+            background-size: 20px 20px;
+        }
+        .item-bg-cosmos {
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.25), transparent 30%),
+                        radial-gradient(circle at 70% 60%, rgba(94,234,212,0.3), transparent 25%),
+                        #0b1030;
+        }
+        .item-bg-trash {
+            background: repeating-linear-gradient(45deg, #1f2937 0, #1f2937 8px, #111827 8px, #111827 16px);
+            color: #9ca3af;
+        }
     </style>
 </head>
 <body>
     <div id="root"></div>
 
     <script type="text/babel">
-        const { useState, useEffect, useReducer, useRef, useMemo } = React;
-        const {
-            Shell, Star, Fish, Zap, Cpu, Activity, Sprout, Leaf, TreeDeciduous,
-            Rocket, Orbit, Moon, Box, Lock, Hammer, Shield, Settings, Trash2,
-            ShoppingBag, Gem, X, Music, Volume2, Search
-        } = lucide;
-
-        // --- Constants & Config ---
+        const { useState, useEffect, useReducer, useRef } = React;
+        const { Box, Lock, ShoppingBag, Gem, X, Music, Volume2, VolumeX, Trash2 } = lucide;
 
         const TIERS = {
-            1: { name: 'Common', color: 'text-gray-100', bg: 'bg-white', border: 'border-white', shadow: 'shadow-white/20' },
-            2: { name: 'Rare', color: 'text-blue-200', bg: 'bg-blue-400', border: 'border-blue-400', shadow: 'shadow-blue-400/30' },
-            3: { name: 'Epic', color: 'text-purple-200', bg: 'bg-purple-500', border: 'border-purple-500', shadow: 'shadow-purple-500/40' },
-            4: { name: 'Legendary', color: 'text-orange-200', bg: 'bg-orange-500', border: 'border-orange-500', shadow: 'shadow-orange-500/50' },
-            5: { name: 'Arcane', color: 'text-cyan-200', bg: 'bg-cyan-400', border: 'border-cyan-400', shadow: 'shadow-cyan-400/60' },
-            6: { name: 'Mystical', color: 'text-green-200', bg: 'bg-green-500', border: 'border-green-500', shadow: 'shadow-green-500/70' },
-            7: { name: 'Cosmic', color: 'text-pink-200', bg: 'bg-pink-500', border: 'border-pink-500', shadow: 'shadow-pink-500/80', extra: 'animate-pulse' }
+            1: { name: 'Common', color: 'text-gray-100', border: 'border-white/50', glow: 'shadow-white/20' },
+            2: { name: 'Rare', color: 'text-blue-100', border: 'border-blue-300/70', glow: 'shadow-blue-400/40' },
+            3: { name: 'Epic', color: 'text-purple-100', border: 'border-purple-300/70', glow: 'shadow-purple-500/40' },
+            4: { name: 'Legendary', color: 'text-orange-100', border: 'border-orange-300/70', glow: 'shadow-orange-500/40' },
+            5: { name: 'Arcane', color: 'text-cyan-100', border: 'border-cyan-300/70', glow: 'shadow-cyan-500/50' },
+            6: { name: 'Mystical', color: 'text-green-100', border: 'border-green-300/70', glow: 'shadow-green-500/50' },
+            7: { name: 'Cosmic', color: 'text-pink-100', border: 'border-pink-300/70', glow: 'shadow-pink-500/50 animate-pulse' }
+        };
+
+        const ITEM_THEMES = {
+            beach: 'item-bg-beach',
+            city: 'item-bg-city',
+            jungle: 'item-bg-jungle',
+            cosmos: 'item-bg-cosmos',
+            trash: 'item-bg-trash'
         };
 
         const BIOMES = [
-            { id: 'beach', name: 'Sunny Beach', cost: 0, theme: 'bg-beach', slotTheme: 'slot-bg-beach', icons: [Shell, Star, Fish] },
-            { id: 'city', name: 'Neon City', cost: 5000, theme: 'bg-city', slotTheme: 'slot-bg-city', icons: [Zap, Cpu, Activity] },
-            { id: 'jungle', name: 'Deep Jungle', cost: 25000, theme: 'bg-jungle', slotTheme: 'slot-bg-jungle', icons: [Sprout, Leaf, TreeDeciduous] },
-            { id: 'cosmos', name: 'Cosmos', cost: 100000, theme: 'bg-cosmos', slotTheme: 'slot-bg-cosmos', icons: [Rocket, Orbit, Moon] }
+            { id: 'beach', name: 'Sunny Beach', cost: 0, theme: 'bg-beach', slotTheme: 'slot-bg-beach', emoji: '🏖️', musicFreq: 220 },
+            { id: 'city', name: 'Neon City', cost: 5000, theme: 'bg-city', slotTheme: 'slot-bg-city', emoji: '🌆', musicFreq: 280 },
+            { id: 'jungle', name: 'Deep Jungle', cost: 25000, theme: 'bg-jungle', slotTheme: 'slot-bg-jungle', emoji: '🌿', musicFreq: 240 },
+            { id: 'cosmos', name: 'Cosmos', cost: 100000, theme: 'bg-cosmos', slotTheme: 'slot-bg-cosmos', emoji: '🌌', musicFreq: 180 }
         ];
 
         const MODULES = [
-            { id: 'power_glove', name: 'Power Glove', desc: 'Manual clicks count as 2x, 4x, 8x...', basePrice: 500, type: 'click_power' },
-            { id: 'auto_bot', name: 'Auto-Bot', desc: 'Clicks the biome automatically.', basePrice: 1000, type: 'auto_click' },
-            { id: 'fusion_chip', name: 'Fusion Chip', desc: 'Automatically merges compatible items.', basePrice: 2500, type: 'auto_merge' },
-            { id: 'quantum', name: 'Quantum Manipulator', desc: 'Increases drop rate for rare items.', basePrice: 5000, type: 'drop_rate' }
+            { id: 'power_glove', name: 'Power Glove', desc: 'Manual clicks count as 2x, 4x, 8x...', basePrice: 500 },
+            { id: 'auto_bot', name: 'Auto-Bot', desc: 'Clicks the biome automatically.', basePrice: 1000 },
+            { id: 'fusion_chip', name: 'Fusion Chip', desc: 'Automatically merges compatible items.', basePrice: 2500 },
+            { id: 'incinerator', name: 'Incinerator', desc: 'Vaporizes trash instantly.', basePrice: 1500 },
+            { id: 'quantum', name: 'Quantum Manipulator', desc: 'Boosts rare drop rates by 50% per tier.', basePrice: 3000 },
+            { id: 'cargo_bot', name: 'Cargo Bot', desc: 'Opens crates for you.', basePrice: 2000 },
+            { id: 'fusion_core', name: 'Fusion Core', desc: 'Halves fusion failure chance each tier.', basePrice: 4000 }
         ];
 
-        // --- Mock Data Library (The "Fake" AI) ---
-        const MOCK_NAMES = {
-            beach: ['Salty Pebble', 'Starfish Fragment', 'Driftwood Plank', 'Coral Shard', 'Pearl Essence', 'Tidal Gem', 'Poseidon\'s Tear'],
-            city: ['Rusty Chip', 'Neon Tube', 'Data Disk', 'Cyber Implant', 'Quantum Processor', 'AI Core', 'Singularity Key'],
-            jungle: ['Dry Leaf', 'Vine Segment', 'Amber Fossil', 'Exotic Bloom', 'Totem Piece', 'Spirit Essence', 'Gaia\'s Heart'],
-            cosmos: ['Moon Dust', 'Asteroid Chunk', 'Comet Tail', 'Nebula Gas', 'Void Stone', 'Star Core', 'Galaxy Seed']
+        const MOCK_LIBRARY = {
+            beach: [
+                { name: 'Salty Pebble', emoji: '🪨' },
+                { name: 'Starfish Fragment', emoji: '⭐️' },
+                { name: 'Driftwood Plank', emoji: '🪵' },
+                { name: 'Coral Shard', emoji: '🪸' },
+                { name: 'Pearl Essence', emoji: '🧿' },
+                { name: 'Tidal Gem', emoji: '💧' },
+                { name: "Poseidon's Tear", emoji: '🌊' }
+            ],
+            city: [
+                { name: 'Rusty Chip', emoji: '💾' },
+                { name: 'Neon Tube', emoji: '💡' },
+                { name: 'Data Disk', emoji: '📀' },
+                { name: 'Cyber Implant', emoji: '🦾' },
+                { name: 'Quantum Processor', emoji: '🧠' },
+                { name: 'AI Core', emoji: '🤖' },
+                { name: 'Singularity Key', emoji: '🗝️' }
+            ],
+            jungle: [
+                { name: 'Dry Leaf', emoji: '🍂' },
+                { name: 'Vine Segment', emoji: '🌿' },
+                { name: 'Amber Fossil', emoji: '🪞' },
+                { name: 'Exotic Bloom', emoji: '🌺' },
+                { name: 'Totem Piece', emoji: '🗿' },
+                { name: 'Spirit Essence', emoji: '💨' },
+                { name: "Gaia's Heart", emoji: '💚' }
+            ],
+            cosmos: [
+                { name: 'Moon Dust', emoji: '🌑' },
+                { name: 'Asteroid Chunk', emoji: '☄️' },
+                { name: 'Comet Tail', emoji: '🌠' },
+                { name: 'Nebula Gas', emoji: '🪐' },
+                { name: 'Void Stone', emoji: '🔮' },
+                { name: 'Star Core', emoji: '🌟' },
+                { name: 'Galaxy Seed', emoji: '🌌' }
+            ]
         };
 
-        // --- Helper Functions ---
+        const TRASH_POOL = {
+            beach: ['Broken Shell', 'Soggy Paper'],
+            city: ['Dead Battery', 'Bent Circuit'],
+            jungle: ['Rotten Vine', 'Cracked Idol'],
+            cosmos: ['Space Dust', 'Cooling Slag']
+        };
+
+        const CRATE_EMOJIS = {
+            beach: '📦🏖️',
+            city: '📦🌆',
+            jungle: '📦🌿',
+            cosmos: '📦🌌'
+        };
+
+        const MERGE_FAIL_BASE = 0.12;
+
         const romanize = (num) => {
-            const lookup = {M:1000,CM:900,D:500,CD:400,C:100,XC:90,L:50,XL:40,X:10,IX:9,V:5,IV:4,I:1};
+            const lookup = { M: 1000, CM: 900, D: 500, CD: 400, C: 100, XC: 90, L: 50, XL: 40, X: 10, IX: 9, V: 5, IV: 4, I: 1 };
             let roman = '', i;
-            for ( i in lookup ) {
-                while ( num >= lookup[i] ) {
+            for (i in lookup) {
+                while (num >= lookup[i]) {
                     roman += i;
                     num -= lookup[i];
                 }
@@ -121,120 +200,135 @@
             return roman;
         };
 
-        const generateId = () => Math.random().toString(36).substr(2, 9);
+        const generateId = () => Math.random().toString(36).slice(2, 11);
+        const clampTier = (tier) => Math.min(7, Math.max(1, tier));
 
-        // --- Services ---
-        const MockGenerationService = {
-            generateItem: async (biomeId, tier) => {
-                // Simulate latency based on tier (higher tier = harder to compute)
-                const delay = tier >= 3 ? 2000 + (tier * 500) : 0;
-
-                return new Promise(resolve => {
-                    setTimeout(() => {
-                        const biomeNames = MOCK_NAMES[biomeId];
-                        const baseName = biomeNames[Math.min(tier - 1, biomeNames.length - 1)];
-                        const biomeConfig = BIOMES.find(b => b.id === biomeId);
-                        const RandomIcon = biomeConfig.icons[tier % biomeConfig.icons.length];
-
-                        resolve({
-                            id: generateId(),
-                            name: baseName, // In real version, AI generates unique name
-                            tier: tier,
-                            biome: biomeId,
-                            icon: RandomIcon, // In real version, AI generates sprite URL
-                            value: Math.pow(4, tier) * 10,
-                            isCrate: false
-                        });
-                    }, delay);
-                });
-            }
+        const createTrash = (biome) => {
+            const options = TRASH_POOL[biome] || ['Scrap'];
+            const name = options[Math.floor(Math.random() * options.length)];
+            return {
+                id: generateId(),
+                name,
+                emoji: '🗑️',
+                tier: 1,
+                biome,
+                value: 3,
+                isTrash: true,
+                isCrate: false
+            };
         };
 
-        // --- Game Logic Hooks ---
+        const createCrate = (biomeId, tier, delay) => ({
+            id: generateId(),
+            name: `${BIOMES.find(b => b.id === biomeId)?.name || 'Unknown'} Crate`,
+            tier,
+            biome: biomeId,
+            emoji: CRATE_EMOJIS[biomeId] || '📦',
+            value: 0,
+            isCrate: true,
+            openMs: delay
+        });
+
+        const MockGenerationService = {
+            async generateItem(biomeId, tier) {
+                const options = MOCK_LIBRARY[biomeId] || MOCK_LIBRARY.beach;
+                const tierIndex = Math.min(tier - 1, options.length - 1);
+                const variant = options[Math.max(0, tierIndex - Math.floor(Math.random() * 2))] || options[tierIndex];
+                const value = Math.pow(4, tier) * 10;
+                return {
+                    id: generateId(),
+                    name: variant.name,
+                    emoji: variant.emoji,
+                    tier,
+                    biome: biomeId,
+                    value,
+                    isCrate: false,
+                    isTrash: false
+                };
+            },
+            requestItem(biomeId, tier) {
+                const delay = tier >= 3 ? 1400 + (tier * 300) : 150;
+                const crate = tier >= 3 ? createCrate(biomeId, tier, delay) : null;
+                const fulfill = () => new Promise((resolve) => {
+                    setTimeout(async () => {
+                        const item = await this.generateItem(biomeId, tier);
+                        resolve(item);
+                    }, delay);
+                });
+                return { crate, fulfill };
+            }
+        };
 
         const initialState = {
             gems: 0,
             inventory: [],
             inventoryLimit: 24,
             currentBiome: 0,
-            modules: {}, // { moduleId: level }
-            discoveredItems: {}, // { "name_tier": true }
-            discoveryQueue: [], // Items to show popup for
-            activeCrates: {}, // { itemId: progress }
-            stats: { clicks: 0, merges: 0, generated: 0 }
+            modules: {},
+            discoveredItems: {},
+            discoveryQueue: [],
+            stats: { clicks: 0, merges: 0, generated: 0 },
+            audio: { music: true, sfx: true }
         };
 
         const gameReducer = (state, action) => {
             switch (action.type) {
                 case 'ADD_GEMS':
                     return { ...state, gems: state.gems + action.amount };
-
-                case 'ADD_ITEM':
-                    if (state.inventory.length >= state.inventoryLimit) return state; // Fail state handled in UI
-
-                    // Check discovery
-                    const itemKey = `${action.item.name}_${action.item.tier}`;
-                    let newDiscoveryQueue = [...state.discoveryQueue];
-                    let newDiscoveredItems = { ...state.discoveredItems };
-
-                    if (!state.discoveredItems[itemKey] && !action.item.isCrate) {
-                        newDiscoveredItems[itemKey] = true;
-                        newDiscoveryQueue.push(action.item);
+                case 'ADD_ITEM': {
+                    if (state.inventory.length >= state.inventoryLimit) return state;
+                    const key = `${action.item.name}_${action.item.tier}`;
+                    const newDiscovered = { ...state.discoveredItems };
+                    const newQueue = [...state.discoveryQueue];
+                    if (!action.item.isCrate && !newDiscovered[key]) {
+                        newDiscovered[key] = true;
+                        newQueue.push(action.item);
                     }
-
                     return {
                         ...state,
                         inventory: [...state.inventory, action.item],
-                        discoveredItems: newDiscoveredItems,
-                        discoveryQueue: newDiscoveryQueue
+                        discoveredItems: newDiscovered,
+                        discoveryQueue: newQueue,
+                        stats: { ...state.stats, generated: state.stats.generated + (action.item.isCrate ? 0 : 1) }
                     };
-
+                }
                 case 'REMOVE_ITEM':
                     return { ...state, inventory: state.inventory.filter(i => i.id !== action.id) };
-
-                case 'UPDATE_ITEM':
+                case 'MERGE_ITEMS':
                     return {
                         ...state,
-                        inventory: state.inventory.map(i => i.id === action.id ? { ...i, ...action.changes } : i)
+                        inventory: state.inventory.filter(i => i.id !== action.item1.id && i.id !== action.item2.id),
+                        stats: { ...state.stats, merges: state.stats.merges + 1 }
                     };
-
-                case 'MERGE_ITEMS': {
-                    const { item1, item2 } = action;
-                    // Remove both, add next tier
-                    const remainingInv = state.inventory.filter(i => i.id !== item1.id && i.id !== item2.id);
-                    // Actual item addition happens via effect to trigger async generation if needed
-                    return { ...state, inventory: remainingInv, stats: { ...state.stats, merges: state.stats.merges + 1 } };
-                }
-
                 case 'DISMISS_DISCOVERY':
                     return { ...state, discoveryQueue: state.discoveryQueue.slice(1) };
-
-                case 'UPGRADE_MODULE':
+                case 'UPGRADE_MODULE': {
                     const currentLevel = state.modules[action.moduleId] || 0;
                     return {
                         ...state,
                         gems: state.gems - action.cost,
                         modules: { ...state.modules, [action.moduleId]: currentLevel + 1 }
                     };
-
+                }
                 case 'CHANGE_BIOME':
                     return { ...state, currentBiome: action.index };
-
                 case 'LOAD_GAME':
-                    return { ...state, ...action.payload };
-
+                    return {
+                        ...state,
+                        ...initialState,
+                        ...action.payload,
+                        audio: { ...initialState.audio, ...(action.payload?.audio || state.audio || {}) }
+                    };
+                case 'SET_AUDIO':
+                    return { ...state, audio: { ...state.audio, ...action.audio } };
                 default:
                     return state;
             }
         };
 
-        // --- Components ---
-
-        const Icon = ({ icon: IconComponent, className, size = 24 }) => {
+        const Icon = ({ icon: IconComponent, className, size = 20 }) => {
             if (!IconComponent) return null;
-            React.useEffect(() => {
-                lucide.createIcons();
-            }, [IconComponent]);
+            React.useEffect(() => { lucide.createIcons(); }, [IconComponent]);
             return <IconComponent className={className} size={size} />;
         };
 
@@ -243,45 +337,49 @@
             const [opening, setOpening] = useState(false);
 
             useEffect(() => {
-                if (opening) {
-                    const interval = setInterval(() => {
-                        setProgress(p => {
-                            if (p >= 100) {
-                                clearInterval(interval);
-                                onOpen(item);
-                                return 100;
-                            }
-                            return p + 2; // Speed of opening
-                        });
-                    }, 50);
-                    return () => clearInterval(interval);
-                }
+                if (!opening) return;
+                const step = Math.max(50, (item.openMs || 1400) / 40);
+                const interval = setInterval(() => {
+                    setProgress((p) => {
+                        const next = p + (100 * (step / (item.openMs || 1400)));
+                        if (next >= 100) {
+                            clearInterval(interval);
+                            onOpen(item);
+                            return 100;
+                        }
+                        return next;
+                    });
+                }, step);
+                return () => clearInterval(interval);
             }, [opening, item, onOpen]);
 
             return (
                 <div
-                    className="w-full h-full flex flex-col items-center justify-center cursor-pointer bg-amber-900/80 rounded-lg border-2 border-amber-700 relative overflow-hidden group"
+                    className="w-full h-full flex flex-col items-center justify-center cursor-pointer rounded-lg border-2 border-amber-500/60 bg-amber-900/40 relative overflow-hidden group"
                     onClick={() => !opening && setOpening(true)}
                 >
+                    <div className="absolute inset-0 crate-foil opacity-40"></div>
                     {!opening ? (
-                        <>
-                            <Icon icon={Box} className="text-amber-200 animate-bounce" size={32} />
-                            <span className="text-[10px] text-amber-100 mt-1 font-bold">CLICK TO OPEN</span>
-                        </>
+                        <div className="z-10 flex flex-col items-center">
+                            <span className="text-3xl drop-shadow">{item.emoji}</span>
+                            <span className="text-[10px] text-amber-100 mt-1 font-bold">TAP TO UNSEAL</span>
+                        </div>
                     ) : (
-                        <div className="w-full px-2">
+                        <div className="w-full px-2 z-10">
                             <span className="text-[9px] text-white block text-center mb-1">DECYPHERING...</span>
                             <div className="w-full h-2 bg-black/50 rounded-full overflow-hidden">
-                                <div className="h-full bg-green-400 transition-all duration-75" style={{ width: `${progress}%` }}></div>
+                                <div className="h-full bg-green-400 transition-all duration-75" style={{ width: `${Math.min(100, progress)}%` }}></div>
                             </div>
                         </div>
                     )}
+                    <span className="absolute bottom-1 right-2 text-xs text-white/50">T{item.tier}</span>
                 </div>
             );
         };
 
-        const Item = ({ item, isSelected, onClick }) => {
+        const ItemCard = ({ item, isSelected, onClick }) => {
             const tierConfig = TIERS[item.tier] || TIERS[1];
+            const themeClass = ITEM_THEMES[item.isTrash ? 'trash' : item.biome] || 'bg-gray-800';
 
             if (item.isCrate) {
                 return <Crate item={item} onOpen={onClick} />;
@@ -290,26 +388,14 @@
             return (
                 <div
                     onClick={onClick}
-                    className={`
-                        relative w-full h-full rounded-lg border-2 flex flex-col items-center justify-center
-                        transition-all duration-200 cursor-pointer overflow-hidden group
-                        ${tierConfig.bg} ${tierConfig.border} ${tierConfig.shadow}
-                        ${isSelected ? 'ring-4 ring-yellow-400 scale-105 z-10' : 'hover:scale-105'}
-                        ${tierConfig.extra || ''}
-                    `}
+                    className={`relative w-full h-full rounded-lg border-2 ${tierConfig.border} ${tierConfig.glow} ${themeClass} overflow-hidden transition-all duration-200 cursor-pointer ${isSelected ? 'ring-4 ring-yellow-400 scale-105' : 'hover:scale-105'}`}
                 >
-                    {/* Item Background (simulated thematic bg) */}
-                    <div className={`absolute inset-0 opacity-20 bg-black`}></div>
-
-                    {/* Content */}
-                    <div className="z-10 flex flex-col items-center">
-                        <Icon icon={item.icon} className={`mb-1 ${tierConfig.color === 'text-white' ? 'text-gray-800' : 'text-white'} drop-shadow-md`} size={32} />
-                        <span className={`text-[10px] font-bold text-center leading-none px-1 ${tierConfig.color === 'text-white' ? 'text-gray-900' : 'text-white'} shadow-black`}>
-                            {item.name}
-                        </span>
+                    <div className="absolute inset-0 opacity-10"></div>
+                    <div className="z-10 flex flex-col items-center justify-center h-full gap-1 text-center">
+                        <span className="text-3xl drop-shadow-lg">{item.emoji || '❓'}</span>
+                        <span className={`text-[10px] font-bold leading-tight px-2 ${tierConfig.color}`}>{item.name}</span>
+                        <span className="text-[9px] uppercase tracking-wide text-white/60">{tierConfig.name}</span>
                     </div>
-
-                    {/* Roman Numeral Tier */}
                     <span className="absolute bottom-1 right-2 text-2xl font-black text-white/30 pointer-events-none select-none pixel-font">
                         {romanize(item.tier)}
                     </span>
@@ -318,28 +404,21 @@
         };
 
         const DiscoveryModal = ({ item, onClose }) => {
-            const tierConfig = TIERS[item.tier];
-
+            const tierConfig = TIERS[item.tier] || TIERS[1];
             return (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-                    <div className="bg-gray-900 border-2 border-white/20 rounded-2xl p-8 max-w-md w-full flex flex-col items-center text-center relative overflow-hidden animate-float">
-                        {/* Background Effect */}
-                        <div className={`absolute inset-0 opacity-20 ${tierConfig.bg} blur-xl`}></div>
-
+                    <div className="bg-gray-900 border-2 border-white/10 rounded-2xl p-8 max-w-md w-full flex flex-col items-center text-center relative overflow-hidden animate-float">
+                        <div className={`absolute inset-0 opacity-20 ${ITEM_THEMES[item.biome]}`}></div>
                         <span className="bg-yellow-400 text-black font-black px-4 py-1 rounded-full text-sm mb-6 animate-pulse z-10">
                             NEW DISCOVERY!
                         </span>
-
-                        <div className={`w-32 h-32 rounded-xl ${tierConfig.bg} flex items-center justify-center mb-6 shadow-2xl z-10`}>
-                            <Icon icon={item.icon} size={64} className="text-white drop-shadow-lg" />
+                        <div className={`w-32 h-32 rounded-xl flex items-center justify-center mb-6 shadow-2xl z-10 ${ITEM_THEMES[item.biome]}`}>
+                            <span className="text-6xl">{item.emoji}</span>
                         </div>
-
                         <h2 className={`text-2xl font-bold mb-2 ${tierConfig.color} z-10`}>{item.name}</h2>
                         <p className="text-gray-400 text-sm mb-6 z-10">
-                            A fascinating specimen from the {BIOMES.find(b => b.id === item.biome)?.name}.
-                            Its energy resonance suggests it belongs to Tier {romanize(item.tier)}.
+                            A rare find from the {BIOMES.find(b => b.id === item.biome)?.name}. Energy resonance: Tier {romanize(item.tier)}.
                         </p>
-
                         <button
                             onClick={onClose}
                             className="bg-white text-black font-bold py-3 px-8 rounded-lg hover:bg-gray-200 transition-colors z-10 w-full"
@@ -353,38 +432,31 @@
 
         const ShopModal = ({ isOpen, onClose, modules, gems, onBuy }) => {
             if (!isOpen) return null;
-
             return (
                 <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-                    <div className="bg-gray-800 border-2 border-gray-600 rounded-xl w-full max-w-2xl max-h-[80vh] flex flex-col overflow-hidden">
+                    <div className="bg-gray-800 border-2 border-gray-700 rounded-xl w-full max-w-3xl max-h-[80vh] flex flex-col overflow-hidden">
                         <div className="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-900">
                             <h2 className="text-xl font-bold text-white flex items-center gap-2">
                                 <Icon icon={ShoppingBag} size={20} /> Module Shop
                             </h2>
                             <button onClick={onClose} className="text-gray-400 hover:text-white"><Icon icon={X} /></button>
                         </div>
-
-                        <div className="p-4 overflow-y-auto flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="p-4 overflow-y-auto flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                             {MODULES.map(mod => {
                                 const level = modules[mod.id] || 0;
                                 const cost = mod.basePrice * Math.pow(2, level);
                                 const canAfford = gems >= cost;
-
                                 return (
-                                    <div key={mod.id} className="bg-gray-700 p-4 rounded-lg border border-gray-600 flex flex-col justify-between">
-                                        <div>
-                                            <div className="flex justify-between items-start mb-2">
-                                                <h3 className="font-bold text-red-400">{mod.name}</h3>
-                                                <span className="text-xs bg-gray-900 px-2 py-1 rounded text-gray-300">Lvl {level}</span>
-                                            </div>
-                                            <p className="text-xs text-gray-400 mb-4">{mod.desc}</p>
+                                    <div key={mod.id} className="bg-gray-700 p-4 rounded-lg border border-gray-600 flex flex-col gap-3">
+                                        <div className="flex justify-between items-start">
+                                            <h3 className="font-bold text-red-400 text-sm">{mod.name}</h3>
+                                            <span className="text-xs bg-gray-900 px-2 py-1 rounded text-gray-300">Lvl {level}</span>
                                         </div>
+                                        <p className="text-xs text-gray-300 flex-1">{mod.desc}</p>
                                         <button
                                             onClick={() => onBuy(mod.id, cost)}
                                             disabled={!canAfford}
-                                            className={`w-full py-2 rounded font-bold text-sm flex items-center justify-center gap-2
-                                                ${canAfford ? 'bg-green-600 hover:bg-green-500 text-white' : 'bg-gray-600 text-gray-400 cursor-not-allowed'}
-                                            `}
+                                            className={`w-full py-2 rounded font-bold text-sm flex items-center justify-center gap-2 ${canAfford ? 'bg-green-600 hover:bg-green-500 text-white' : 'bg-gray-600 text-gray-400 cursor-not-allowed'}`}
                                         >
                                             <Icon icon={Gem} size={14} /> {cost.toLocaleString()}
                                         </button>
@@ -401,112 +473,197 @@
             const [state, dispatch] = useReducer(gameReducer, initialState);
             const [selectedItem, setSelectedItem] = useState(null);
             const [showShop, setShowShop] = useState(false);
-            const [audioEnabled, setAudioEnabled] = useState(true);
+            const [banner, setBanner] = useState('');
+            const stateRef = useRef(state);
+            const crateResolvers = useRef({});
+            const audioRef = useRef({ ctx: null, music: null });
 
-            // Persist State
+            const currentBiomeConfig = BIOMES[state.currentBiome];
+            const InventorySlotBg = currentBiomeConfig.slotTheme;
+
+            useEffect(() => { stateRef.current = state; }, [state]);
+
+            // Persist & load
             useEffect(() => {
                 const saved = localStorage.getItem('genAlchemyState');
                 if (saved) {
                     try {
-                        dispatch({ type: 'LOAD_GAME', payload: JSON.parse(saved) });
-                    } catch (e) { console.error("Save load failed", e); }
+                        const parsed = JSON.parse(saved);
+                        dispatch({ type: 'LOAD_GAME', payload: parsed });
+                    } catch (e) { console.error('Save load failed', e); }
                 }
             }, []);
 
             useEffect(() => {
-                const saveTimeout = setTimeout(() => {
+                const save = setTimeout(() => {
                     localStorage.setItem('genAlchemyState', JSON.stringify(state));
-                }, 2000);
-                return () => clearTimeout(saveTimeout);
+                }, 1500);
+                return () => clearTimeout(save);
             }, [state]);
 
-            // Mechanics Helpers
-            const getClickPower = () => {
-                const lvl = state.modules['power_glove'] || 0;
-                return Math.pow(2, lvl);
+            // Audio helpers
+            const ensureAudioContext = () => {
+                if (!audioRef.current.ctx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    audioRef.current.ctx = new Ctx();
+                }
+                if (audioRef.current.ctx?.state === 'suspended') {
+                    audioRef.current.ctx.resume();
+                }
             };
 
-            const getDropRateMultiplier = () => {
-                const lvl = state.modules['quantum'] || 0;
-                return 1 + (lvl * 0.5);
+            const stopMusic = () => {
+                if (audioRef.current.music) {
+                    try { audioRef.current.music.stop(); } catch (_) {}
+                    audioRef.current.music = null;
+                }
+            };
+
+            const startBiomeMusic = (biomeId) => {
+                if (!state.audio.music) { stopMusic(); return; }
+                ensureAudioContext();
+                const ctx = audioRef.current.ctx;
+                if (!ctx) return;
+                stopMusic();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                const freq = BIOMES.find(b => b.id === biomeId)?.musicFreq || 220;
+                osc.type = 'triangle';
+                osc.frequency.value = freq;
+                gain.gain.value = 0.015;
+                osc.connect(gain).connect(ctx.destination);
+                osc.start();
+                audioRef.current.music = osc;
+            };
+
+            const playSound = (type) => {
+                if (!state.audio.sfx) return;
+                ensureAudioContext();
+                const ctx = audioRef.current.ctx;
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                const tones = { click: 440, open: 520, merge: 640, fail: 140, sell: 300 };
+                osc.frequency.value = tones[type] || 300;
+                osc.type = type === 'fail' ? 'sawtooth' : 'sine';
+                gain.gain.value = 0.05;
+                gain.gain.setValueAtTime(0.05, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+                osc.connect(gain).connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.3);
+            };
+
+            useEffect(() => {
+                startBiomeMusic(currentBiomeConfig.id);
+                return () => stopMusic();
+            }, [state.currentBiome, state.audio.music]);
+
+            const getClickPower = () => Math.pow(2, state.modules['power_glove'] || 0) || 1;
+            const getDropRateMultiplier = () => 1 + ((state.modules['quantum'] || 0) * 0.5);
+            const getMergeFailChance = () => MERGE_FAIL_BASE * Math.pow(0.5, state.modules['fusion_core'] || 0);
+
+            const chooseTier = () => {
+                const dropMult = getDropRateMultiplier();
+                const baseChance = (1 / 56) * dropMult;
+                const gate = Math.min(0.6, baseChance * 3);
+                if (Math.random() > gate) return null;
+                const table = [
+                    { tier: 7, weight: 1 / 64 },
+                    { tier: 6, weight: 1 / 32 },
+                    { tier: 5, weight: 1 / 16 },
+                    { tier: 4, weight: 1 / 8 },
+                    { tier: 3, weight: 1 / 4 },
+                    { tier: 2, weight: 1 / 2 },
+                    { tier: 1, weight: 1 }
+                ];
+                const total = table.reduce((acc, t) => acc + t.weight, 0);
+                let roll = Math.random() * total;
+                for (const entry of table) {
+                    if (roll <= entry.weight) return entry.tier;
+                    roll -= entry.weight;
+                }
+                return 1;
+            };
+
+            const notify = (msg) => {
+                setBanner(msg);
+                setTimeout(() => setBanner(''), 2000);
+            };
+
+            const requestAndMaybeCrate = async (biomeId, tier) => {
+                const { crate, fulfill } = MockGenerationService.requestItem(biomeId, tier);
+                if (crate) {
+                    crateResolvers.current[crate.id] = fulfill;
+                    dispatch({ type: 'ADD_ITEM', item: crate });
+                } else {
+                    const item = await fulfill();
+                    dispatch({ type: 'ADD_ITEM', item });
+                }
             };
 
             const spawnItem = async (biomeId, forcedTier = null) => {
-                // Determine Tier based on probability
-                let tier = 1;
-                if (!forcedTier) {
-                    const rand = Math.random();
-                    const baseChance = 1 / 56;
-                    const dropMult = getDropRateMultiplier();
-
-                    // Simple probability curve check
-                    if (rand < (baseChance / 16) * dropMult) tier = 5;
-                    else if (rand < (baseChance / 8) * dropMult) tier = 4;
-                    else if (rand < (baseChance / 4) * dropMult) tier = 3;
-                    else if (rand < (baseChance / 2) * dropMult) tier = 2;
-                    else if (rand < baseChance * dropMult) tier = 1;
-                    else return; // No spawn
-                } else {
-                    tier = forcedTier;
+                if (state.inventory.length >= state.inventoryLimit) {
+                    notify('Inventory full! Merge or sell to continue.');
+                    return;
                 }
-
-                // High tiers are crates initially
-                const isCrate = tier >= 3;
-
-                // If it's a crate, we add a placeholder item first
-                if (isCrate) {
-                    const crateItem = {
-                        id: generateId(),
-                        name: `Sealed Crate (T${tier})`,
-                        tier: tier,
-                        biome: biomeId,
-                        icon: Box,
-                        value: 0,
-                        isCrate: true
-                    };
-                    dispatch({ type: 'ADD_ITEM', item: crateItem });
-                } else {
-                    const newItem = await MockGenerationService.generateItem(biomeId, tier);
-                    dispatch({ type: 'ADD_ITEM', item: newItem });
-                }
+                const tier = forcedTier || chooseTier();
+                if (!tier) return;
+                await requestAndMaybeCrate(biomeId, clampTier(tier));
             };
 
             const handleBiomeClick = () => {
+                ensureAudioContext();
+                playSound('click');
                 const power = getClickPower();
-                // Execute 'power' number of spawn attempts
-                for(let i=0; i<power; i++) {
-                     // visual feedback could go here
+                for (let i = 0; i < power; i++) {
+                    spawnItem(BIOMES[state.currentBiome].id);
                 }
-                // Simplified: Just 1 spawn attempt per click for now, but ensure at least common drops feel fair
-                spawnItem(BIOMES[state.currentBiome].id);
-
-                // Click FX (Optional/Visuals only)
             };
 
             const handleCrateOpen = async (crateItem) => {
+                const resolver = crateResolvers.current[crateItem.id] || (() => MockGenerationService.generateItem(crateItem.biome, crateItem.tier));
+                delete crateResolvers.current[crateItem.id];
                 dispatch({ type: 'REMOVE_ITEM', id: crateItem.id });
-                // Now generate real item
-                const realItem = await MockGenerationService.generateItem(crateItem.biome, crateItem.tier);
+                const realItem = await resolver();
                 dispatch({ type: 'ADD_ITEM', item: realItem });
                 playSound('open');
             };
 
-            const handleSlotClick = (item) => {
-                if (!item) {
-                    // Moving an item to empty slot? (Not implemented in simplified grid, assume auto-sort or append)
-                    setSelectedItem(null);
+            const mergeItems = async (item1, item2) => {
+                dispatch({ type: 'MERGE_ITEMS', item1, item2 });
+                const failChance = getMergeFailChance();
+                if (Math.random() < failChance) {
+                    const failItem = Math.random() < 0.5 ? createTrash(item1.biome) : await MockGenerationService.generateItem(item1.biome, 1);
+                    dispatch({ type: 'ADD_ITEM', item: failItem });
+                    playSound('fail');
                     return;
                 }
+                await requestAndMaybeCrate(item1.biome, clampTier(item1.tier + 1));
+                playSound('merge');
+            };
 
+            const sellItem = (item) => {
+                dispatch({ type: 'REMOVE_ITEM', id: item.id });
+                dispatch({ type: 'ADD_GEMS', amount: item.value });
+                if (selectedItem?.id === item.id) setSelectedItem(null);
+                playSound('sell');
+            };
+
+            const handleSlotClick = (item) => {
+                if (!item) return;
+                if (item.isCrate) {
+                    handleCrateOpen(item);
+                    return;
+                }
                 if (selectedItem) {
                     if (selectedItem.id === item.id) {
-                        setSelectedItem(null); // Deselect
-                    } else if (selectedItem.name === item.name && selectedItem.tier === item.tier && !selectedItem.isCrate && !item.isCrate) {
-                        // MERGE
+                        setSelectedItem(null);
+                    } else if (!selectedItem.isCrate && !item.isCrate && selectedItem.name === item.name && selectedItem.tier === item.tier) {
                         mergeItems(selectedItem, item);
                         setSelectedItem(null);
                     } else {
-                        // Swap selection
                         setSelectedItem(item);
                     }
                 } else {
@@ -514,108 +671,137 @@
                 }
             };
 
-            const mergeItems = async (item1, item2) => {
-                dispatch({ type: 'MERGE_ITEMS', item1, item2 });
-                playSound('merge');
-
-                // Chance to fail? (Implemented later, for now success)
-                const newItem = await MockGenerationService.generateItem(item1.biome, item1.tier + 1);
-                dispatch({ type: 'ADD_ITEM', item: newItem });
-            };
-
-            const sellItem = (item) => {
-                dispatch({ type: 'REMOVE_ITEM', id: item.id });
-                dispatch({ type: 'ADD_GEMS', amount: item.value });
-                playSound('sell');
-                if (selectedItem?.id === item.id) setSelectedItem(null);
-            };
-
-            const playSound = (type) => {
-                if (!audioEnabled) return;
-                // Ideally use AudioContext, placeholders for now
-                // console.log(`Playing sound: ${type}`);
-            };
-
-            // Automation Hooks
-            useEffect(() => {
-                const autoClickLevel = state.modules['auto_bot'] || 0;
-                if (autoClickLevel > 0) {
-                    const interval = setInterval(() => {
-                        // Auto clicks don't multiply by power glove usually to prevent insane scaling, but spec says "clicks biome automatically"
-                        // Rate = 1000ms / level
-                        spawnItem(BIOMES[state.currentBiome].id);
-                    }, 1000 / autoClickLevel);
-                    return () => clearInterval(interval);
+            const findMergeablePair = () => {
+                const seen = new Map();
+                for (const item of stateRef.current.inventory) {
+                    if (item.isCrate || item.isTrash) continue;
+                    const key = `${item.name}_${item.tier}`;
+                    if (seen.has(key)) return [seen.get(key), item];
+                    seen.set(key, item);
                 }
-            }, [state.modules, state.currentBiome]);
+                return null;
+            };
 
-            // --- Render ---
+            // Automation hooks
+            useEffect(() => {
+                const lvl = state.modules['auto_bot'] || 0;
+                if (!lvl) return;
+                const clicksPerSec = Math.pow(2, Math.max(0, lvl - 1));
+                const interval = setInterval(() => {
+                    spawnItem(BIOMES[stateRef.current.currentBiome].id);
+                }, Math.max(250, 1000 / clicksPerSec));
+                return () => clearInterval(interval);
+            }, [state.modules['auto_bot']]);
 
-            const currentBiomeConfig = BIOMES[state.currentBiome];
-            const InventorySlotBg = currentBiomeConfig.slotTheme;
+            useEffect(() => {
+                const lvl = state.modules['fusion_chip'] || 0;
+                if (!lvl) return;
+                const speed = Math.max(1200, 2600 / Math.pow(2, Math.max(0, lvl - 1)));
+                const interval = setInterval(() => {
+                    const pair = findMergeablePair();
+                    if (pair) mergeItems(pair[0], pair[1]);
+                }, speed);
+                return () => clearInterval(interval);
+            }, [state.modules['fusion_chip']]);
+
+            useEffect(() => {
+                const lvl = state.modules['cargo_bot'] || 0;
+                if (!lvl) return;
+                const interval = setInterval(() => {
+                    const crate = stateRef.current.inventory.find(i => i.isCrate);
+                    if (crate) handleCrateOpen(crate);
+                }, Math.max(1400, 2600 / Math.pow(2, Math.max(0, lvl - 1))));
+                return () => clearInterval(interval);
+            }, [state.modules['cargo_bot']]);
+
+            useEffect(() => {
+                const lvl = state.modules['incinerator'] || 0;
+                if (!lvl) return;
+                const interval = setInterval(() => {
+                    const trashItem = stateRef.current.inventory.find(i => i.isTrash);
+                    if (trashItem) sellItem(trashItem);
+                }, 1200 / (lvl + 1));
+                return () => clearInterval(interval);
+            }, [state.modules['incinerator']]);
+
+            // UI helpers
+            const inventoryFull = state.inventory.length >= state.inventoryLimit;
 
             return (
                 <div className="flex h-screen w-screen bg-gray-900 text-white overflow-hidden">
-                    {/* LEFT: Biome / Clicker Area */}
+                    {/* LEFT: Biome Click Area */}
                     <div
                         className={`flex-1 relative transition-colors duration-1000 ${currentBiomeConfig.theme} flex items-center justify-center cursor-crosshair`}
                         onClick={handleBiomeClick}
                     >
-                        {/* Background Overlay Pattern */}
                         <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle, #fff 2px, transparent 2px)', backgroundSize: '40px 40px' }}></div>
-
                         <div className="text-center z-10 pointer-events-none select-none">
-                            <h1 className="text-4xl md:text-6xl font-black text-white drop-shadow-lg mb-4 pixel-font tracking-tighter">
-                                {currentBiomeConfig.name}
+                            <h1 className="text-4xl md:text-6xl font-black text-white drop-shadow-lg mb-4 pixel-font tracking-tighter flex items-center justify-center gap-3">
+                                <span>{currentBiomeConfig.emoji}</span> {currentBiomeConfig.name}
                             </h1>
                             <p className="text-white/80 font-bold animate-pulse">CLICK TO EXPLORE</p>
                         </div>
-
-                        {/* Biome Navigation (Bottom) */}
-                        <div className="absolute bottom-8 flex gap-2 pointer-events-auto" onClick={e => e.stopPropagation()}>
+                        {inventoryFull && (
+                            <div className="absolute top-6 right-6 bg-red-600 text-white px-4 py-2 rounded-xl shadow-xl font-bold text-xs">
+                                INVENTORY FULL
+                            </div>
+                        )}
+                        {/* Biome Navigation */}
+                        <div className="absolute bottom-8 flex gap-2 pointer-events-auto" onClick={(e) => e.stopPropagation()}>
                             {BIOMES.map((b, idx) => (
                                 <button
                                     key={b.id}
                                     onClick={() => dispatch({ type: 'CHANGE_BIOME', index: idx })}
-                                    disabled={idx > 0 && state.gems < b.cost && state.currentBiome < idx} // Simple unlock logic
-                                    className={`w-12 h-12 rounded-full border-2 flex items-center justify-center transition-all
-                                        ${state.currentBiome === idx ? 'bg-white border-white scale-110' : 'bg-black/40 border-white/30 hover:bg-black/60'}
+                                    disabled={idx > 0 && state.gems < b.cost && state.currentBiome < idx}
+                                    className={`w-14 h-14 rounded-full border-2 flex flex-col items-center justify-center transition-all text-xs font-bold
+                                        ${state.currentBiome === idx ? 'bg-white text-black border-white scale-110' : 'bg-black/40 text-white border-white/30 hover:bg-black/60'}
                                         ${idx > 0 && state.gems < b.cost && state.currentBiome < idx ? 'opacity-30 cursor-not-allowed' : ''}
                                     `}
                                     title={`${b.name} ${b.cost > 0 ? `(${b.cost} Gems)` : ''}`}
                                 >
-                                    {idx > 0 && state.gems < b.cost && state.currentBiome < idx ? <Icon icon={Lock} size={16} /> : <Icon icon={b.icons[0]} size={20} className={state.currentBiome === idx ? 'text-blue-600' : 'text-white'} />}
+                                    <span className="text-lg">{b.emoji}</span>
+                                    <span className="text-[9px]">{b.cost > 0 ? b.cost.toLocaleString() : 'Free'}</span>
                                 </button>
                             ))}
                         </div>
                     </div>
 
-                    {/* RIGHT: Inventory & HUD */}
-                    <div className="w-[450px] bg-gray-900 border-l border-gray-700 flex flex-col relative shadow-2xl z-20">
-
-                        {/* Header: Resources */}
+                    {/* RIGHT: HUD */}
+                    <div className="w-[460px] bg-gray-900 border-l border-gray-700 flex flex-col relative shadow-2xl z-20">
+                        {/* Header */}
                         <div className="p-4 bg-gray-800 border-b border-gray-700 flex justify-between items-center shadow-lg z-30">
                             <div className="flex items-center gap-2 text-yellow-400">
                                 <Icon icon={Gem} className="fill-current" />
                                 <span className="text-xl font-bold pixel-font">{Math.floor(state.gems).toLocaleString()}</span>
                             </div>
-                            <div className="flex gap-2">
-                                <button onClick={() => setShowShop(true)} className="p-2 bg-red-600 hover:bg-red-500 rounded-lg text-white shadow-lg transition-transform active:scale-95">
+                            <div className="flex gap-2 items-center">
+                                <button onClick={() => setShowShop(true)} className="p-2 bg-red-600 hover:bg-red-500 rounded-lg text-white shadow-lg transition-transform active:scale-95" title="Shop">
                                     <Icon icon={ShoppingBag} size={20} />
                                 </button>
-                                <button onClick={() => setAudioEnabled(!audioEnabled)} className="p-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-white">
-                                    <Icon icon={audioEnabled ? Volume2 : Music} size={20} />
+                                <button
+                                    onClick={() => dispatch({ type: 'SET_AUDIO', audio: { music: !state.audio.music } })}
+                                    className={`p-2 rounded-lg text-white ${state.audio.music ? 'bg-blue-600 hover:bg-blue-500' : 'bg-gray-700 hover:bg-gray-600'}`}
+                                    title="Toggle Music"
+                                >
+                                    <Icon icon={Music} size={18} />
+                                </button>
+                                <button
+                                    onClick={() => dispatch({ type: 'SET_AUDIO', audio: { sfx: !state.audio.sfx } })}
+                                    className={`p-2 rounded-lg text-white ${state.audio.sfx ? 'bg-green-600 hover:bg-green-500' : 'bg-gray-700 hover:bg-gray-600'}`}
+                                    title="Toggle SFX"
+                                >
+                                    <Icon icon={state.audio.sfx ? Volume2 : VolumeX} size={18} />
                                 </button>
                             </div>
                         </div>
 
-                        {/* Selected Item Actions */}
-                        <div className="h-16 bg-gray-850 flex items-center px-4 justify-between border-b border-gray-700">
+                        {/* Selected Item */}
+                        <div className="h-[72px] bg-gray-900 flex items-center px-4 justify-between border-b border-gray-700 min-h-[72px]">
                             {selectedItem ? (
                                 <>
                                     <div className="flex items-center gap-3">
-                                        <div className={`w-10 h-10 rounded border ${TIERS[selectedItem.tier].bg} flex items-center justify-center`}>
-                                            <Icon icon={selectedItem.icon} size={20} className="text-white" />
+                                        <div className={`w-12 h-12 rounded border ${ITEM_THEMES[selectedItem.isTrash ? 'trash' : selectedItem.biome]} flex items-center justify-center text-xl`}>
+                                            {selectedItem.emoji}
                                         </div>
                                         <div>
                                             <p className="text-sm font-bold text-white">{selectedItem.name}</p>
@@ -634,45 +820,49 @@
                             )}
                         </div>
 
-                        {/* Inventory Grid */}
+                        {/* Inventory */}
                         <div className="flex-1 overflow-y-auto p-4 bg-gray-900 relative">
-                            {/* Inventory Background Pattern */}
                             <div className={`absolute inset-0 ${InventorySlotBg} pointer-events-none`}></div>
-
                             <div className="grid grid-cols-4 gap-3 relative z-10">
                                 {state.inventory.map((item) => (
                                     <div key={item.id} className="aspect-square">
-                                        <Item
+                                        <ItemCard
                                             item={item}
                                             isSelected={selectedItem?.id === item.id}
-                                            onClick={(isCrate) => item.isCrate ? handleCrateOpen(item) : handleSlotClick(item)}
+                                            onClick={() => item.isCrate ? handleCrateOpen(item) : handleSlotClick(item)}
                                         />
                                     </div>
                                 ))}
-                                {/* Empty Slots */}
                                 {[...Array(Math.max(0, state.inventoryLimit - state.inventory.length))].map((_, i) => (
-                                    <div key={`empty-${i}`} className="aspect-square rounded-lg border-2 border-dashed border-gray-700 bg-gray-800/50 flex items-center justify-center opacity-50">
+                                    <div key={`empty-${i}`} className="aspect-square rounded-lg border-2 border-dashed border-gray-700 bg-gray-800/50 flex items-center justify-center opacity-50 text-[10px] text-gray-600">
+                                        EMPTY
                                     </div>
                                 ))}
                             </div>
                         </div>
 
-                        {/* Footer Buttons */}
-                        <div className="p-4 bg-gray-800 border-t border-gray-700">
+                        {/* Footer */}
+                        <div className="p-4 bg-gray-800 border-t border-gray-700 flex gap-2">
                             <button
                                 onClick={() => {
                                     state.inventory.forEach(i => {
-                                        if (i.tier === 1) sellItem(i); // Simple "Sell All Commons" for now
+                                        if (i.tier === 1 || i.isTrash) sellItem(i);
                                     });
                                 }}
-                                className="w-full bg-gray-700 hover:bg-gray-600 text-gray-300 py-3 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-colors"
+                                className="w-full bg-gray-700 hover:bg-gray-600 text-gray-200 py-3 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-colors"
                             >
-                                <Icon icon={Trash2} size={16} /> SELL TRASH (Commons)
+                                <Icon icon={Trash2} size={16} /> SELL TRASH & COMMONS
                             </button>
                         </div>
                     </div>
 
-                    {/* Modals */}
+                    {/* Modals & Banners */}
+                    {banner && (
+                        <div className="fixed top-4 left-1/2 -translate-x-1/2 bg-black/70 text-white px-4 py-2 rounded-full border border-white/20 shadow-lg text-xs z-50">
+                            {banner}
+                        </div>
+                    )}
+
                     {state.discoveryQueue.length > 0 && (
                         <DiscoveryModal
                             item={state.discoveryQueue[0]}
